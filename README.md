@@ -1,5 +1,7 @@
 # Fichamento de comentário bíblico
 
+**Navegação** · [Rodar](#rodar) · [Uso](#uso) · [Fontes e exemplos](#fontes-e-exemplos) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
+
 Monte uma ficha de pesquisa com edição, página, paráfrase e sua avaliação.
 
 ## Rodar
@@ -28,3 +30,9 @@ Também é possível encadear a ferramenta com outro comando usando `-` como ent
 ```bash
 cat exemplo.json | python app.py -
 ```
+
+## Código e roteiro de estudo
+
+Como separar o texto atribuído à fonte da avaliação escrita pelo usuário no formato de saída? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
+
+Mantido por [João Junior](https://github.com/juniordev830).
