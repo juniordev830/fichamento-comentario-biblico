@@ -9,6 +9,14 @@ def texto(value):
     return value.strip()
 
 
+def lista_de_textos(valor, campo):
+    if not isinstance(valor, list) or any(
+        not isinstance(item, str) or not item.strip() for item in valor
+    ):
+        raise ValueError(f"{campo} deve ser uma lista de textos não vazios.")
+    return list(dict.fromkeys(item.strip() for item in valor))
+
+
 def inteiro(value, minimo=0):
     if type(value) is not int or value < minimo:
         raise ValueError(f"Use um número inteiro a partir de {minimo}.")
@@ -21,7 +29,7 @@ def texto_markdown(value):
     return re.sub(r"([\\`*_{}\[\]()<>#+!|~&.\-])", r"\\\1", uma_linha)
 
 
-def run(data):
+def run(data, *, nivel=1):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     inicio = inteiro(data["pagina_inicial"], 1)
@@ -32,11 +40,22 @@ def run(data):
     referencia = texto(data["referencia"])
     parafrase = texto(data["parafrase"])
     avaliacao = texto(data["avaliacao"])
+    titulo = "#" * nivel
+    secao = "#" * (nivel + 1)
     markdown = (
-        f"# {texto_markdown(referencia)}\n\n{texto_markdown(fonte)}"
-        f"\n\n## Paráfrase\n\n{parafrase}\n\n## Avaliação\n\n{avaliacao}"
+        f"{titulo} {texto_markdown(referencia)}\n\n{texto_markdown(fonte)}"
+        f"\n\n{secao} Paráfrase\n\n{parafrase}\n\n{secao} Avaliação\n\n{avaliacao}"
     )
-    return {"fonte": fonte, "localizador": pagina, "markdown": markdown}
+    extras = {}
+    for campo, rotulo in (("palavras_chave", "Palavras-chave"), ("questoes", "Questões de pesquisa")):
+        if campo not in data:
+            continue
+        itens = lista_de_textos(data[campo], campo)
+        extras[campo] = itens
+        if itens:
+            marcadores = "\n".join(f"- {texto_markdown(item)}" for item in itens)
+            markdown += f"\n\n{secao} {rotulo}\n\n{marcadores}"
+    return {"fonte": fonte, "localizador": pagina, "markdown": markdown, **extras}
 
 
 import argparse
