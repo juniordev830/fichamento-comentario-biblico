@@ -21,7 +21,7 @@ def texto_markdown(value):
     return re.sub(r"([\\`*_{}\[\]()<>#+!|~&.\-])", r"\\\1", uma_linha)
 
 
-def run(data):
+def run(data, *, nivel=1):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     inicio = inteiro(data["pagina_inicial"], 1)
@@ -32,11 +32,25 @@ def run(data):
     referencia = texto(data["referencia"])
     parafrase = texto(data["parafrase"])
     avaliacao = texto(data["avaliacao"])
+    titulo = "#" * nivel
+    secao = "#" * (nivel + 1)
     markdown = (
-        f"# {texto_markdown(referencia)}\n\n{texto_markdown(fonte)}"
-        f"\n\n## Paráfrase\n\n{parafrase}\n\n## Avaliação\n\n{avaliacao}"
+        f"{titulo} {texto_markdown(referencia)}\n\n{texto_markdown(fonte)}"
+        f"\n\n{secao} Paráfrase\n\n{parafrase}\n\n{secao} Avaliação\n\n{avaliacao}"
     )
     return {"fonte": fonte, "localizador": pagina, "markdown": markdown}
+
+
+def coletanea(dados):
+    if not isinstance(dados, list) or not 1 <= len(dados) <= 200:
+        raise ValueError("Use uma lista de 1 a 200 fichas.")
+    fichas = ["# Coletânea de fichamentos"]
+    for indice, ficha in enumerate(dados, 1):
+        try:
+            fichas.append(run(ficha, nivel=2)["markdown"])
+        except (KeyError, ValueError) as erro:
+            raise ValueError(f"Ficha {indice}: {erro}") from erro
+    return "\n\n".join(fichas)
 
 
 import argparse
@@ -65,7 +79,9 @@ MAX_JSON_BYTES = 1_000_000
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="Arquivo JSON com os dados ou - para a entrada padrão")
-    parser.add_argument("--markdown", action="store_true", help="Exportar a ficha de leitura em MARKDOWN")
+    formatos = parser.add_mutually_exclusive_group()
+    formatos.add_argument("--coletanea", action="store_true", help="Exportar uma lista de fichas em um Markdown")
+    formatos.add_argument("--markdown", action="store_true", help="Exportar a ficha de leitura em MARKDOWN")
     args = parser.parse_args()
 
     try:
@@ -79,16 +95,16 @@ def main():
                 object_pairs_hook=objeto_sem_campos_repetidos,
                 parse_constant=rejeitar_constante_json,
             )
-        if not isinstance(data, dict):
-            raise ValueError("A entrada deve ser um objeto JSON.")
-        result = run(data)
+        result = coletanea(data) if args.coletanea else run(data)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
-    if args.markdown:
+    if args.coletanea:
+        print(result)
+    elif args.markdown:
         print(result['markdown'])
     else:
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
