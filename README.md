@@ -31,6 +31,19 @@ Também é possível encadear a ferramenta com outro comando usando `-` como ent
 cat exemplo.json | python app.py -
 ```
 
+## Coletânea para o Obsidian
+
+Reúna de 1 a 200 fichas em uma lista JSON, com o mesmo formato de
+`exemplo.json` para cada elemento, e exporte tudo em um único documento:
+
+```bash
+python app.py fichas.json --coletanea > coletanea.md
+```
+
+As fichas aparecem na ordem da lista, com a referência como subtítulo.
+Se uma ficha for inválida, a mensagem indica sua posição e a ferramenta
+não imprime um documento parcial.
+
 ## Código e roteiro de estudo
 
 Como separar o texto atribuído à fonte da avaliação escrita pelo usuário no formato de saída? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
