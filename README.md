@@ -17,6 +17,20 @@ python -m unittest -v
 
 Preencha a página da edição consultada. O exemplo usa uma obra fictícia para demonstrar o formato. O programa separa a paráfrase da sua avaliação e exporta a ficha no campo `markdown`.
 
+## Palavras-chave e questões de pesquisa
+
+Acrescente, se desejar, listas de textos ao JSON da ficha:
+
+```json
+"palavras_chave": ["oração", "perseverança"],
+"questoes": ["Qual é o papel do contexto nesta passagem?"]
+```
+
+A ferramenta remove espaços das pontas de cada item, ignora duplicatas
+exatas e preserva a ordem. Listas vazias não geram seções; uma lista com
+itens vazios ou que não sejam texto é rejeitada. Se os campos forem
+omitidos, a estrutura do JSON e do Markdown produzidos não muda.
+
 ## Fontes e exemplos
 
 Os exemplos incluem referências bíblicas, perguntas e anotações de demonstração. Consulte o texto e o contexto em uma [tradução publicada pela Sociedade Bíblica do Brasil](https://www.sbb.org.br/traducoes-da-biblia). Para aprofundar, o catálogo da [Nova Bíblia de Estudo Almeida](https://www.sbb.org.br/nova-almeida/biblias-de-estudo/biblia-de-estudo-almeida) e o do [Comentário Bíblico Pentecostal do Novo Testamento, CPAD](https://www.cpad.com.br/comentario-biblico-pentecostal-novo-testamento-/p) ajudam a identificar edições. Registre as páginas verificadas na sua própria consulta.
