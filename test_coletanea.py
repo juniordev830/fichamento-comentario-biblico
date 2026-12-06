@@ -9,9 +9,9 @@ FICHA = json.loads((ROOT / "exemplo.json").read_text(encoding="utf-8"))
 
 
 class ColetaneaTest(unittest.TestCase):
-    def executar(self, dados, formato="--coletanea"):
+    def executar(self, dados, formato="--coletanea", *opcoes):
         return subprocess.run(
-            [sys.executable, str(ROOT / "app.py"), "-", formato],
+            [sys.executable, str(ROOT / "app.py"), "-", formato, *opcoes],
             input=json.dumps(dados).encode("utf-8"), capture_output=True, check=False,
         )
 
@@ -40,3 +40,34 @@ class ColetaneaTest(unittest.TestCase):
                 self.assertEqual(resultado.returncode, 2)
                 self.assertEqual(resultado.stdout, b"")
                 self.assertIn(b"lista", resultado.stderr)
+
+    def test_recorte_por_palavra_chave_ignora_caixa_e_acentos(self):
+        fichas = [
+            dict(FICHA, referencia="João 1:1", palavras_chave=["Oração"]),
+            dict(FICHA, referencia="João 2:1", palavras_chave=["oração comunitária"]),
+            dict(FICHA, referencia="João 3:1", palavras_chave=[" ORAÇÃO ", "oracao"]),
+            dict(FICHA, referencia="João 4:1"),
+        ]
+        resultado = self.executar(fichas, "--coletanea", "--palavra-chave", " oracao ")
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        documento = resultado.stdout.decode("utf-8")
+        self.assertLess(documento.index("## João 1:1"), documento.index("## João 3:1"))
+        self.assertNotIn("## João 2:1", documento)
+        self.assertNotIn("## João 4:1", documento)
+        self.assertEqual(documento.count("### Paráfrase"), 2)
+
+    def test_recorte_sem_correspondencia_ou_com_ficha_invalida(self):
+        resultado = self.executar([FICHA], "--coletanea", "--palavra-chave", "ausente")
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertIn("Nenhuma ficha", resultado.stdout.decode("utf-8"))
+        invalida = self.executar([FICHA, dict(FICHA, pagina_inicial=0)], "--coletanea", "--palavra-chave", "ausente")
+        self.assertEqual(invalida.returncode, 2)
+        self.assertEqual(invalida.stdout, b"")
+        self.assertIn(b"Ficha 2:", invalida.stderr)
+
+    def test_recusa_filtro_vazio_ou_fora_da_coletanea(self):
+        for formato in (("--palavra-chave", "oração"), ("--coletanea", "--palavra-chave", " ")):
+            resultado = self.executar([FICHA], *formato)
+            self.assertEqual(resultado.returncode, 2)
+            self.assertEqual(resultado.stdout, b"")
+            self.assertIn(b"palavra-chave", resultado.stderr)

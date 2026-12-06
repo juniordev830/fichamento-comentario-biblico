@@ -1,6 +1,7 @@
 'Monte uma ficha de pesquisa com edição, página, paráfrase e sua avaliação.'
 
 import re
+import unicodedata
 
 
 def texto(value):
@@ -58,15 +59,25 @@ def run(data, *, nivel=1):
     return {"fonte": fonte, "localizador": pagina, "markdown": markdown, **extras}
 
 
-def coletanea(dados):
+def chave_de_busca(value):
+    normalizado = unicodedata.normalize("NFD", " ".join(texto(value).casefold().split()))
+    return "".join(caractere for caractere in normalizado if not unicodedata.combining(caractere))
+
+
+def coletanea(dados, *, palavra_chave=None):
     if not isinstance(dados, list) or not 1 <= len(dados) <= 200:
         raise ValueError("Use uma lista de 1 a 200 fichas.")
+    filtro = None if palavra_chave is None else chave_de_busca(palavra_chave)
     fichas = ["# Coletânea de fichamentos"]
     for indice, ficha in enumerate(dados, 1):
         try:
-            fichas.append(run(ficha, nivel=2)["markdown"])
+            validada = run(ficha, nivel=2)
+            if filtro is None or any(chave_de_busca(item) == filtro for item in validada.get("palavras_chave", [])):
+                fichas.append(validada["markdown"])
         except (KeyError, ValueError) as erro:
             raise ValueError(f"Ficha {indice}: {erro}") from erro
+    if len(fichas) == 1:
+        fichas.append("Nenhuma ficha corresponde à palavra-chave.")
     return "\n\n".join(fichas)
 
 
@@ -99,7 +110,10 @@ def main():
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--coletanea", action="store_true", help="Exportar uma lista de fichas em um Markdown")
     formatos.add_argument("--markdown", action="store_true", help="Exportar a ficha de leitura em MARKDOWN")
+    parser.add_argument("--palavra-chave", help="Filtrar a coletânea por uma palavra-chave completa")
     args = parser.parse_args()
+    if args.palavra_chave is not None and (not args.coletanea or not args.palavra_chave.strip()):
+        parser.error("--palavra-chave exige um texto não vazio e o modo --coletanea.")
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -112,7 +126,7 @@ def main():
                 object_pairs_hook=objeto_sem_campos_repetidos,
                 parse_constant=rejeitar_constante_json,
             )
-        result = coletanea(data) if args.coletanea else run(data)
+        result = coletanea(data, palavra_chave=args.palavra_chave) if args.coletanea else run(data)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
