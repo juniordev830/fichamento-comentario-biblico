@@ -58,6 +58,16 @@ As fichas aparecem na ordem da lista, com a referência como subtítulo.
 Se uma ficha for inválida, a mensagem indica sua posição e a ferramenta
 não imprime um documento parcial.
 
+Para exportar só as fichas de um tema, use:
+
+```bash
+python app.py fichas.json --coletanea --palavra-chave "oração" > oracao.md
+```
+
+O filtro compara a palavra-chave inteira, sem distinguir caixa, acentos ou
+variações de espaço. Fichas sem a palavra-chave não aparecem; a lista ainda
+é validada por inteiro antes da exportação.
+
 ## Código e roteiro de estudo
 
 Como separar o texto atribuído à fonte da avaliação escrita pelo usuário no formato de saída? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
