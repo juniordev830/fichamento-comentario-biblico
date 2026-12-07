@@ -7,6 +7,10 @@ import unicodedata
 def texto(value):
     if not isinstance(value, str) or not value.strip():
         raise ValueError("Use texto não vazio.")
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError as erro:
+        raise ValueError("Texto contém caracteres Unicode inválidos.") from erro
     return value.strip()
 
 
@@ -15,7 +19,7 @@ def lista_de_textos(valor, campo):
         not isinstance(item, str) or not item.strip() for item in valor
     ):
         raise ValueError(f"{campo} deve ser uma lista de textos não vazios.")
-    return list(dict.fromkeys(item.strip() for item in valor))
+    return list(dict.fromkeys(texto(item) for item in valor))
 
 
 def inteiro(value, minimo=0):
