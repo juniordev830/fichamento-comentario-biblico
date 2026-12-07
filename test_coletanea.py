@@ -71,3 +71,40 @@ class ColetaneaTest(unittest.TestCase):
             self.assertEqual(resultado.returncode, 2)
             self.assertEqual(resultado.stdout, b"")
             self.assertIn(b"palavra-chave", resultado.stderr)
+
+    def test_identifica_referencias_repetidas_na_ordem_original(self):
+        fichas = [
+            dict(FICHA, referencia="Passagem de teste", autor="Autor Alfa"),
+            dict(FICHA, referencia="Outra passagem", autor="Autor Beta"),
+            dict(FICHA, referencia="  Passagem   de teste  ", autor="Autor Gama"),
+        ]
+        resultado = self.executar(fichas)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        documento = resultado.stdout.decode("utf-8")
+        titulos = [linha for linha in documento.splitlines() if linha.startswith("## ")]
+        self.assertEqual(titulos, [
+            "## Passagem de teste (ficha 1 de 2)",
+            "## Outra passagem",
+            "## Passagem de teste (ficha 2 de 2)",
+        ])
+        limite = documento.index("## Outra passagem")
+        self.assertIn("Autor Alfa", documento[:limite])
+        self.assertIn("Autor Gama", documento[limite:])
+
+    def test_numeracao_considera_apenas_fichas_filtradas(self):
+        fichas = [
+            dict(FICHA, referencia="Passagem de teste", palavras_chave=["um", "dois"]),
+            dict(FICHA, referencia="Passagem de teste", palavras_chave=["dois"]),
+            dict(FICHA, referencia="Passagem de teste", palavras_chave=["três"]),
+        ]
+        for filtro, esperado in (
+            ("um", ["## Passagem de teste"]),
+            ("dois", ["## Passagem de teste (ficha 1 de 2)",
+                      "## Passagem de teste (ficha 2 de 2)"]),
+        ):
+            with self.subTest(filtro=filtro):
+                resultado = self.executar(fichas, "--coletanea", "--palavra-chave", filtro)
+                self.assertEqual(resultado.returncode, 0, resultado.stderr)
+                titulos = [linha for linha in resultado.stdout.decode("utf-8").splitlines()
+                           if linha.startswith("## ")]
+                self.assertEqual(titulos, esperado)

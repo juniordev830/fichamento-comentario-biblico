@@ -55,6 +55,10 @@ python app.py fichas.json --coletanea > coletanea.md
 ```
 
 As fichas aparecem na ordem da lista, com a referência como subtítulo.
+Se várias fichas incluídas tiverem a mesma referência exibida, os subtítulos
+mostram `(ficha 1 de N)`, `(ficha 2 de N)` e assim por diante, para distinguir
+as notas na navegação do Obsidian. A numeração considera apenas as fichas
+selecionadas. Veja os [critérios](docs/specs/referencias-repetidas-coletanea.md).
 Se uma ficha for inválida, a mensagem indica sua posição e a ferramenta
 não imprime um documento parcial.
 
