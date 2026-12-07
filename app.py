@@ -1,5 +1,6 @@
 'Monte uma ficha de pesquisa com edição, página, paráfrase e sua avaliação.'
 
+from collections import Counter
 import re
 import unicodedata
 
@@ -72,17 +73,28 @@ def coletanea(dados, *, palavra_chave=None):
     if not isinstance(dados, list) or not 1 <= len(dados) <= 200:
         raise ValueError("Use uma lista de 1 a 200 fichas.")
     filtro = None if palavra_chave is None else chave_de_busca(palavra_chave)
-    fichas = ["# Coletânea de fichamentos"]
+    fichas = []
     for indice, ficha in enumerate(dados, 1):
         try:
             validada = run(ficha, nivel=2)
             if filtro is None or any(chave_de_busca(item) == filtro for item in validada.get("palavras_chave", [])):
-                fichas.append(validada["markdown"])
+                titulo, quebra, corpo = validada["markdown"].partition("\n")
+                fichas.append((titulo, quebra + corpo))
         except (KeyError, ValueError) as erro:
             raise ValueError(f"Ficha {indice}: {erro}") from erro
-    if len(fichas) == 1:
-        fichas.append("Nenhuma ficha corresponde à palavra-chave.")
-    return "\n\n".join(fichas)
+
+    documento = ["# Coletânea de fichamentos"]
+    totais = Counter(titulo for titulo, _ in fichas)
+    ocorrencias = Counter()
+    for titulo, corpo in fichas:
+        total = totais[titulo]
+        if total > 1:
+            ocorrencias[titulo] += 1
+            titulo += f" (ficha {ocorrencias[titulo]} de {total})"
+        documento.append(titulo + corpo)
+    if not fichas:
+        documento.append("Nenhuma ficha corresponde à palavra-chave.")
+    return "\n\n".join(documento)
 
 
 import argparse
