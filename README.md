@@ -39,6 +39,12 @@ Os exemplos incluem referências bíblicas, perguntas e anotações de demonstra
 
 Use `python app.py exemplo.json --markdown > relatorio.md` para exportar a ficha de leitura. O arquivo pode ser aberto diretamente no Obsidian ou em outro editor Markdown. O JSON continua sendo a saída padrão.
 
+Paráfrase e avaliação preservam a formatação Markdown autoral. Se usar
+um bloco cercado por crases ou tis, feche-o no mesmo campo para não
+englobar a seção seguinte. Uma cerca aberta interrompe a exportação
+sem escrever uma ficha parcial. Veja os
+[critérios](docs/specs/cercas-markdown-nos-campos.md).
+
 Também é possível encadear a ferramenta com outro comando usando `-` como entrada. Exemplo em um terminal Bash:
 
 ```bash

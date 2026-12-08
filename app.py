@@ -35,6 +35,28 @@ def texto_markdown(value):
     return re.sub(r"([\\`*_{}\[\]()<>#+!|~&.\-])", r"\\\1", uma_linha)
 
 
+CERCA_MARKDOWN = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+
+
+def texto_com_cercas_fechadas(value, campo):
+    """Check fences in the body that will be inserted into a larger document."""
+    corpo = texto(value)
+    abertura = None
+    for numero, linha in enumerate(re.split(r"\r\n?|\n", corpo), 1):
+        cerca = CERCA_MARKDOWN.fullmatch(linha)
+        if cerca is None:
+            continue
+        sinais, resto = cerca.groups()
+        if abertura is None:
+            if sinais[0] != "`" or "`" not in resto:
+                abertura = (sinais, numero)
+        elif sinais[0] == abertura[0][0] and len(sinais) >= len(abertura[0]) and not resto.strip(" \t"):
+            abertura = None
+    if abertura is not None:
+        raise ValueError(f"{campo}: bloco de código da linha {abertura[1]} não foi fechado no campo.")
+    return corpo
+
+
 def run(data, *, nivel=1):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
@@ -44,8 +66,8 @@ def run(data, *, nivel=1):
     ano = inteiro(data["ano"], 1)
     fonte = f"{texto(data['autor'])}. {texto(data['obra'])}. {texto(data['edicao'])}, {ano}, {pagina}."
     referencia = texto(data["referencia"])
-    parafrase = texto(data["parafrase"])
-    avaliacao = texto(data["avaliacao"])
+    parafrase = texto_com_cercas_fechadas(data["parafrase"], "parafrase")
+    avaliacao = texto_com_cercas_fechadas(data["avaliacao"], "avaliacao")
     titulo = "#" * nivel
     secao = "#" * (nivel + 1)
     markdown = (
