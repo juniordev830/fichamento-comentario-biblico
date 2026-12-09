@@ -48,3 +48,25 @@ class CercasMarkdownCliTest(unittest.TestCase):
         self.assertTrue(result.stdout.endswith(
             (f"## Paráfrase\n\n{parafrase}\n\n## Avaliação\n\n{avaliacao}\n").encode()
         ))
+
+    def test_preserva_indentacao_e_espacos_autorais_em_todas_as_saidas(self):
+        parafrase = "    Detalhe fictício\n    Continuação fictícia"
+        avaliacao = "Primeira linha com quebra explícita  \nÚltima linha  "
+        item = ficha(parafrase=parafrase, avaliacao=avaliacao)
+        for options in ((), ("--markdown",), ("--coletanea",)):
+            with self.subTest(options=options):
+                data = [item, ficha(referencia="Outra referência inventada")] if options == ("--coletanea",) else item
+                result = cli(data, *options)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                markdown = result.stdout.decode() if options else json.loads(result.stdout)["markdown"]
+                self.assertIn(f"Paráfrase\n\n{parafrase}\n\n", markdown)
+                self.assertIn(f"Avaliação\n\n{avaliacao}", markdown)
+
+    def test_crases_indentadas_na_primeira_linha_sao_codigo_literal(self):
+        for indentacao in ("    ", "\t"):
+            with self.subTest(indentacao=indentacao):
+                parafrase = f"{indentacao}```texto fictício\n{indentacao}continuação fictícia"
+                result = cli(ficha(parafrase=parafrase), "--markdown")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(parafrase, result.stdout.decode())
+                self.assertIn("## Avaliação", result.stdout.decode())

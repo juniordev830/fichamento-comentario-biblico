@@ -5,14 +5,14 @@ import re
 import unicodedata
 
 
-def texto(value):
+def texto(value, *, preservar_espacos=False):
     if not isinstance(value, str) or not value.strip():
         raise ValueError("Use texto não vazio.")
     try:
         value.encode("utf-8")
     except UnicodeEncodeError as erro:
         raise ValueError("Texto contém caracteres Unicode inválidos.") from erro
-    return value.strip()
+    return value if preservar_espacos else value.strip()
 
 
 def lista_de_textos(valor, campo):
@@ -40,7 +40,7 @@ CERCA_MARKDOWN = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
 
 def texto_com_cercas_fechadas(value, campo):
     """Check fences in the body that will be inserted into a larger document."""
-    corpo = texto(value)
+    corpo = texto(value, preservar_espacos=True)
     abertura = None
     for numero, linha in enumerate(re.split(r"\r\n?|\n", corpo), 1):
         cerca = CERCA_MARKDOWN.fullmatch(linha)
