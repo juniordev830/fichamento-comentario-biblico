@@ -79,6 +79,17 @@ O filtro compara a palavra-chave inteira, sem distinguir caixa, acentos ou
 variações de espaço. Fichas sem a palavra-chave não aparecem; a lista ainda
 é validada por inteiro antes da exportação.
 
+Para reunir fichas da mesma passagem sem editar a coletânea, use:
+
+```bash
+python app.py fichas.json --coletanea --referencia "João 15:1–8"
+```
+
+A referência precisa corresponder por inteiro: o filtro ignora caixa,
+acentos e variações de espaço, mas não interpreta intervalos, abreviações
+nem pontuação. Combine com `--palavra-chave` para exigir os dois critérios.
+Todas as fichas continuam sendo validadas, mesmo as que não forem exibidas.
+
 ## Código e roteiro de estudo
 
 Como separar o texto atribuído à fonte da avaliação escrita pelo usuário no formato de saída? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
