@@ -108,3 +108,40 @@ class ColetaneaTest(unittest.TestCase):
                 titulos = [linha for linha in resultado.stdout.decode("utf-8").splitlines()
                            if linha.startswith("## ")]
                 self.assertEqual(titulos, esperado)
+
+    def test_filtro_por_referencia_completa_combina_com_palavra_chave(self):
+        fichas = [
+            dict(FICHA, referencia="João 1:1", autor="Alpha", palavras_chave=["graça"]),
+            dict(FICHA, referencia="João 1:10", autor="Beta", palavras_chave=["graça"]),
+            dict(FICHA, referencia="JOÃO   1:1", autor="Gama", palavras_chave=["oração"]),
+        ]
+        args = ("--coletanea", "--referencia", " joao 1:1 ")
+        todas = self.executar(fichas, *args)
+        self.assertEqual(todas.returncode, 0, todas.stderr)
+        self.assertIn(b"Alpha", todas.stdout)
+        self.assertIn(b"Gama", todas.stdout)
+        self.assertNotIn(b"Beta", todas.stdout)
+        filtradas = self.executar(fichas, *args, "--palavra-chave", "graca")
+        self.assertEqual(filtradas.returncode, 0, filtradas.stderr)
+        self.assertIn(b"Alpha", filtradas.stdout)
+        self.assertNotIn(b"Gama", filtradas.stdout)
+
+    def test_referencia_sem_correspondencia_e_ficha_invalida_nao_selecionada(self):
+        args = ("--coletanea", "--referencia", "Salmos 1")
+        vazio = self.executar([FICHA], *args)
+        self.assertEqual(vazio.returncode, 0, vazio.stderr)
+        self.assertIn("Nenhuma ficha corresponde à referência.", vazio.stdout.decode("utf-8"))
+        invalido = self.executar([FICHA, dict(FICHA, pagina_inicial=0)], *args)
+        self.assertEqual(invalido.returncode, 2)
+        self.assertEqual(invalido.stdout, b"")
+        self.assertIn(b"Ficha 2:", invalido.stderr)
+
+    def test_recusa_referencia_sem_coletanea_ou_sem_texto(self):
+        for args in (("--referencia", "João 1:1"),
+                     ("--coletanea", "--referencia", " "),
+                     ("--coletanea", "--referencia", "\u0301")):
+            with self.subTest(args=args):
+                resultado = self.executar([FICHA], *args)
+                self.assertEqual(resultado.returncode, 2)
+                self.assertEqual(resultado.stdout, b"")
+                self.assertIn(b"--referencia", resultado.stderr)
