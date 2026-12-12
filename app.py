@@ -91,17 +91,25 @@ def chave_de_busca(value):
     return "".join(caractere for caractere in normalizado if not unicodedata.combining(caractere))
 
 
-def coletanea(dados, *, palavra_chave=None):
+def coletanea(dados, *, palavra_chave=None, referencia=None):
     if not isinstance(dados, list) or not 1 <= len(dados) <= 200:
         raise ValueError("Use uma lista de 1 a 200 fichas.")
     filtro = None if palavra_chave is None else chave_de_busca(palavra_chave)
+    referencia_busca = None if referencia is None else chave_de_busca(referencia)
+    if referencia_busca == "":
+        raise ValueError("--referencia exige um texto não vazio após normalização.")
     fichas = []
     for indice, ficha in enumerate(dados, 1):
         try:
             validada = run(ficha, nivel=2)
-            if filtro is None or any(chave_de_busca(item) == filtro for item in validada.get("palavras_chave", [])):
-                titulo, quebra, corpo = validada["markdown"].partition("\n")
-                fichas.append((titulo, quebra + corpo))
+            if referencia_busca is not None and chave_de_busca(ficha["referencia"]) != referencia_busca:
+                continue
+            if filtro is not None and not any(
+                chave_de_busca(item) == filtro for item in validada.get("palavras_chave", [])
+            ):
+                continue
+            titulo, quebra, corpo = validada["markdown"].partition("\n")
+            fichas.append((titulo, quebra + corpo))
         except (KeyError, ValueError) as erro:
             raise ValueError(f"Ficha {indice}: {erro}") from erro
 
@@ -115,7 +123,12 @@ def coletanea(dados, *, palavra_chave=None):
             titulo += f" (ficha {ocorrencias[titulo]} de {total})"
         documento.append(titulo + corpo)
     if not fichas:
-        documento.append("Nenhuma ficha corresponde à palavra-chave.")
+        if referencia_busca is not None and filtro is not None:
+            documento.append("Nenhuma ficha corresponde aos filtros informados.")
+        elif referencia_busca is not None:
+            documento.append("Nenhuma ficha corresponde à referência.")
+        else:
+            documento.append("Nenhuma ficha corresponde à palavra-chave.")
     return "\n\n".join(documento)
 
 
@@ -149,9 +162,13 @@ def main():
     formatos.add_argument("--coletanea", action="store_true", help="Exportar uma lista de fichas em um Markdown")
     formatos.add_argument("--markdown", action="store_true", help="Exportar a ficha de leitura em MARKDOWN")
     parser.add_argument("--palavra-chave", help="Filtrar a coletânea por uma palavra-chave completa")
+    parser.add_argument("--referencia", help="Filtrar a coletânea por uma referência completa")
     args = parser.parse_args()
     if args.palavra_chave is not None and (not args.coletanea or not args.palavra_chave.strip()):
         parser.error("--palavra-chave exige um texto não vazio e o modo --coletanea.")
+
+    if args.referencia is not None and (not args.coletanea or not args.referencia.strip()):
+        parser.error("--referencia exige um texto não vazio e o modo --coletanea.")
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -164,7 +181,10 @@ def main():
                 object_pairs_hook=objeto_sem_campos_repetidos,
                 parse_constant=rejeitar_constante_json,
             )
-        result = coletanea(data, palavra_chave=args.palavra_chave) if args.coletanea else run(data)
+        if args.coletanea:
+            result = coletanea(data, palavra_chave=args.palavra_chave, referencia=args.referencia)
+        else:
+            result = run(data)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
