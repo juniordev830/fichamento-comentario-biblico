@@ -111,6 +111,21 @@ caixa, acentos ou variações de espaço. O filtro aceita também
 `--referencia` e `--palavra-chave`. As fichas preservam a ordem da lista e
 todas são validadas antes da exportação, mesmo as que não correspondem.
 
+### Índice bibliográfico em JSON
+
+Para consultar as fontes sem exportar as anotações, use:
+
+```bash
+python app.py fichas.json --coletanea --indice-json --autor "Ana Exemplo" > indice.json
+```
+
+Cada item contém apenas `referencia`, `autor`, `obra`, `edicao`, `ano`,
+`pagina_inicial` e `pagina_final`. Em citações de uma página, os
+dois números são iguais. O índice combina com todos os filtros da
+coletânea, mantém a ordem e as repetições e retorna `[]` se não houver
+correspondências. Todas as fichas são validadas antes da saída; paráfrases,
+avaliações, palavras-chave e questões não são exportadas.
+
 ## Código e roteiro de estudo
 
 Como separar o texto atribuído à fonte da avaliação escrita pelo usuário no formato de saída? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
