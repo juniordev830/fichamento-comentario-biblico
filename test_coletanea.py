@@ -183,3 +183,43 @@ class ColetaneaTest(unittest.TestCase):
                 self.assertEqual(resultado.returncode, 2)
                 self.assertEqual(resultado.stdout, b"")
                 self.assertIn(b"--autor", resultado.stderr)
+
+    def test_obra_completa_combina_com_os_demais_filtros(self):
+        fichas = [
+            dict(FICHA, obra="Lições  da Fé", autor="Ana Exemplo", palavras_chave=["oração"]),
+            dict(FICHA, obra="Lições da Fé: Volume 2", autor="Ana Exemplo", palavras_chave=["oração"]),
+            dict(FICHA, obra="Lições da Fé", autor="Outro Autor", palavras_chave=["oração"]),
+            dict(FICHA, obra="Lições da Fé", autor="Ana Exemplo", palavras_chave=["graça"]),
+            dict(FICHA, obra="Lições da Fé", autor="Ana Exemplo", referencia="Salmos 1:1", palavras_chave=["oração"]),
+        ]
+        resultado = self.executar(
+            fichas, "--coletanea", "--obra", " LICOES DA FE ",
+            "--autor", "Ana Exemplo", "--referencia", FICHA["referencia"],
+            "--palavra-chave", "oracao",
+        )
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        markdown = resultado.stdout.decode("utf-8")
+        self.assertIn("Lições da Fé", markdown)
+        self.assertNotIn("Volume 2", markdown)
+        self.assertEqual(markdown.count("\n### Paráfrase\n"), 1)
+        self.assertNotIn("(ficha 1 de", markdown)
+
+    def test_obra_ausente_e_ficha_invalida_fora_do_filtro(self):
+        args = ("--coletanea", "--obra", "Outra obra")
+        resultado = self.executar([FICHA], *args)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertIn("Nenhuma ficha corresponde à obra.", resultado.stdout.decode("utf-8"))
+        invalido = self.executar([FICHA, dict(FICHA, pagina_inicial=0)], *args)
+        self.assertEqual(invalido.returncode, 2)
+        self.assertEqual(invalido.stdout, b"")
+        self.assertIn(b"Ficha 2:", invalido.stderr)
+
+    def test_recusa_obra_sem_coletanea_ou_sem_texto(self):
+        for args in (("--markdown", "--obra", "Obra"),
+                     ("--coletanea", "--obra", " "),
+                     ("--coletanea", "--obra", "\u0301")):
+            with self.subTest(args=args):
+                resultado = self.executar([FICHA], *args)
+                self.assertEqual(resultado.returncode, 2)
+                self.assertEqual(resultado.stdout, b"")
+                self.assertIn(b"--obra", resultado.stderr)

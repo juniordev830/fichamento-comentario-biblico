@@ -91,7 +91,7 @@ def chave_de_busca(value):
     return "".join(caractere for caractere in normalizado if not unicodedata.combining(caractere))
 
 
-def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None):
+def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None, obra=None):
     if not isinstance(dados, list) or not 1 <= len(dados) <= 200:
         raise ValueError("Use uma lista de 1 a 200 fichas.")
     filtro = None if palavra_chave is None else chave_de_busca(palavra_chave)
@@ -101,6 +101,9 @@ def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None):
     autor_busca = None if autor is None else chave_de_busca(autor)
     if autor_busca == "":
         raise ValueError("--autor exige um texto não vazio após normalização.")
+    obra_busca = None if obra is None else chave_de_busca(obra)
+    if obra_busca == "":
+        raise ValueError("--obra exige um texto não vazio após normalização.")
     fichas = []
     for indice, ficha in enumerate(dados, 1):
         try:
@@ -108,6 +111,8 @@ def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None):
             if referencia_busca is not None and chave_de_busca(ficha["referencia"]) != referencia_busca:
                 continue
             if autor_busca is not None and chave_de_busca(ficha["autor"]) != autor_busca:
+                continue
+            if obra_busca is not None and chave_de_busca(ficha["obra"]) != obra_busca:
                 continue
             if filtro is not None and not any(
                 chave_de_busca(item) == filtro for item in validada.get("palavras_chave", [])
@@ -128,8 +133,10 @@ def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None):
             titulo += f" (ficha {ocorrencias[titulo]} de {total})"
         documento.append(titulo + corpo)
     if not fichas:
-        if sum(valor is not None for valor in (referencia_busca, filtro, autor_busca)) > 1:
+        if sum(valor is not None for valor in (referencia_busca, filtro, autor_busca, obra_busca)) > 1:
             documento.append("Nenhuma ficha corresponde aos filtros informados.")
+        elif obra_busca is not None:
+            documento.append("Nenhuma ficha corresponde à obra.")
         elif autor_busca is not None:
             documento.append("Nenhuma ficha corresponde ao autor.")
         elif referencia_busca is not None:
@@ -171,6 +178,7 @@ def main():
     parser.add_argument("--palavra-chave", help="Filtrar a coletânea por uma palavra-chave completa")
     parser.add_argument("--referencia", help="Filtrar a coletânea por uma referência completa")
     parser.add_argument("--autor", help="Filtrar a coletânea pelo nome completo de um autor")
+    parser.add_argument("--obra", help="Filtrar a coletânea pelo título completo da obra")
     args = parser.parse_args()
     if args.palavra_chave is not None and (not args.coletanea or not args.palavra_chave.strip()):
         parser.error("--palavra-chave exige um texto não vazio e o modo --coletanea.")
@@ -180,6 +188,9 @@ def main():
 
     if args.autor is not None and (not args.coletanea or not args.autor.strip()):
         parser.error("--autor exige um texto não vazio e o modo --coletanea.")
+
+    if args.obra is not None and (not args.coletanea or not args.obra.strip()):
+        parser.error("--obra exige um texto não vazio e o modo --coletanea.")
 
     try:
         entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
@@ -194,7 +205,8 @@ def main():
             )
         if args.coletanea:
             result = coletanea(
-                data, palavra_chave=args.palavra_chave, referencia=args.referencia, autor=args.autor,
+                data, palavra_chave=args.palavra_chave, referencia=args.referencia,
+                autor=args.autor, obra=args.obra,
             )
         else:
             result = run(data)
