@@ -91,7 +91,7 @@ def chave_de_busca(value):
     return "".join(caractere for caractere in normalizado if not unicodedata.combining(caractere))
 
 
-def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None, obra=None):
+def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None, obra=None, indice_json=False):
     if not isinstance(dados, list) or not 1 <= len(dados) <= 200:
         raise ValueError("Use uma lista de 1 a 200 fichas.")
     filtro = None if palavra_chave is None else chave_de_busca(palavra_chave)
@@ -118,10 +118,22 @@ def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None, obra=No
                 chave_de_busca(item) == filtro for item in validada.get("palavras_chave", [])
             ):
                 continue
-            titulo, quebra, corpo = validada["markdown"].partition("\n")
-            fichas.append((titulo, quebra + corpo))
+            if indice_json:
+                inicio = ficha["pagina_inicial"]
+                fichas.append({
+                    **{campo: texto(ficha[campo]) for campo in ("referencia", "autor", "obra", "edicao")},
+                    "ano": ficha["ano"],
+                    "pagina_inicial": inicio,
+                    "pagina_final": ficha.get("pagina_final", inicio),
+                })
+            else:
+                titulo, quebra, corpo = validada["markdown"].partition("\n")
+                fichas.append((titulo, quebra + corpo))
         except (KeyError, ValueError) as erro:
             raise ValueError(f"Ficha {indice}: {erro}") from erro
+
+    if indice_json:
+        return fichas
 
     documento = ["# Coletânea de fichamentos"]
     totais = Counter(titulo for titulo, _ in fichas)
@@ -179,7 +191,11 @@ def main():
     parser.add_argument("--referencia", help="Filtrar a coletânea por uma referência completa")
     parser.add_argument("--autor", help="Filtrar a coletânea pelo nome completo de um autor")
     parser.add_argument("--obra", help="Filtrar a coletânea pelo título completo da obra")
+    parser.add_argument("--indice-json", action="store_true", help="Exportar somente os dados bibliográficos da coletânea")
     args = parser.parse_args()
+    if args.indice_json and not args.coletanea:
+        parser.error("--indice-json exige o modo --coletanea.")
+
     if args.palavra_chave is not None and (not args.coletanea or not args.palavra_chave.strip()):
         parser.error("--palavra-chave exige um texto não vazio e o modo --coletanea.")
 
@@ -206,7 +222,7 @@ def main():
         if args.coletanea:
             result = coletanea(
                 data, palavra_chave=args.palavra_chave, referencia=args.referencia,
-                autor=args.autor, obra=args.obra,
+                autor=args.autor, obra=args.obra, indice_json=args.indice_json,
             )
         else:
             result = run(data)
@@ -216,7 +232,7 @@ def main():
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
-    if args.coletanea:
+    if args.coletanea and not args.indice_json:
         print(result)
     elif args.markdown:
         print(result['markdown'])
