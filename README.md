@@ -90,6 +90,16 @@ acentos e variações de espaço, mas não interpreta intervalos, abreviações
 nem pontuação. Combine com `--palavra-chave` para exigir os dois critérios.
 Todas as fichas continuam sendo validadas, mesmo as que não forem exibidas.
 
+Para reunir fichas de um autor, use:
+
+```bash
+python app.py fichas.json --coletanea --autor "Ana Exemplo"
+```
+
+O nome completo deve corresponder ao campo `autor`, sem distinguir caixa,
+acentos ou variações de espaço. O filtro pode ser combinado com
+`--referencia` e `--palavra-chave`, e não altera o arquivo de origem.
+
 ## Código e roteiro de estudo
 
 Como separar o texto atribuído à fonte da avaliação escrita pelo usuário no formato de saída? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
