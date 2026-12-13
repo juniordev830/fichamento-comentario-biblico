@@ -100,6 +100,17 @@ O nome completo deve corresponder ao campo `autor`, sem distinguir caixa,
 acentos ou variações de espaço. O filtro pode ser combinado com
 `--referencia` e `--palavra-chave`, e não altera o arquivo de origem.
 
+Se um autor tiver várias obras na coletânea, selecione só uma delas:
+
+```bash
+python app.py fichas.json --coletanea --autor "Ana Exemplo" --obra "Lições da Fé"
+```
+
+O filtro `--obra` compara o título inteiro do campo `obra`, sem distinguir
+caixa, acentos ou variações de espaço. O filtro aceita também
+`--referencia` e `--palavra-chave`. As fichas preservam a ordem da lista e
+todas são validadas antes da exportação, mesmo as que não correspondem.
+
 ## Código e roteiro de estudo
 
 Como separar o texto atribuído à fonte da avaliação escrita pelo usuário no formato de saída? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
