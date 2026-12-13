@@ -145,3 +145,41 @@ class ColetaneaTest(unittest.TestCase):
                 self.assertEqual(resultado.returncode, 2)
                 self.assertEqual(resultado.stdout, b"")
                 self.assertIn(b"--referencia", resultado.stderr)
+
+    def test_autor_completo_combina_com_referencia_e_palavra_chave(self):
+        fichas = [
+            dict(FICHA, autor="Cláudia  Ramos", palavras_chave=["fé"], parafrase="Primeiro marcador"),
+            dict(FICHA, autor="Cláudia Ramos Silva", palavras_chave=["fé"]),
+            dict(FICHA, autor="Cláudia Ramos", palavras_chave=["oração"]),
+            dict(FICHA, autor="Claudia Ramos", palavras_chave=["fé"], referencia="Salmos 1:1"),
+        ]
+        resultado = self.executar(
+            fichas, "--coletanea", "--autor", " CLAUDIA RAMOS ",
+            "--referencia", FICHA["referencia"], "--palavra-chave", "fe",
+        )
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        markdown = resultado.stdout.decode("utf-8")
+        self.assertIn("Primeiro marcador", markdown)
+        self.assertNotIn("Ramos Silva", markdown)
+        self.assertNotIn("Salmos 1:1", markdown)
+        self.assertNotIn("(ficha 1 de 2)", markdown)
+
+    def test_autor_ausente_e_ficha_invalida_fora_do_filtro(self):
+        args = ("--coletanea", "--autor", "Outro autor")
+        resultado = self.executar([FICHA], *args)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertIn("Nenhuma ficha corresponde ao autor.", resultado.stdout.decode("utf-8"))
+        invalida = self.executar([FICHA, dict(FICHA, pagina_inicial=0)], *args)
+        self.assertEqual(invalida.returncode, 2)
+        self.assertEqual(invalida.stdout, b"")
+        self.assertIn(b"Ficha 2:", invalida.stderr)
+
+    def test_recusa_autor_sem_coletanea_ou_sem_texto(self):
+        for args in (("--markdown", "--autor", "Autor"),
+                     ("--coletanea", "--autor", " "),
+                     ("--coletanea", "--autor", "\u0301")):
+            with self.subTest(args=args):
+                resultado = self.executar([FICHA], *args)
+                self.assertEqual(resultado.returncode, 2)
+                self.assertEqual(resultado.stdout, b"")
+                self.assertIn(b"--autor", resultado.stderr)
