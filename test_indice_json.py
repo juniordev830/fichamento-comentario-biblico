@@ -74,3 +74,18 @@ class IndiceJsonTest(unittest.TestCase):
         self.assertEqual(resultado.returncode, 2)
         self.assertEqual(resultado.stdout, "")
         self.assertIn("--indice-json exige o modo --coletanea.", resultado.stderr)
+
+    def test_intervalo_inclusivo_de_ano_combina_filtros_e_preserva_ordem(self):
+        dados = [ficha(ano=2026), ficha(ano=2022), ficha(ano=2023),
+                 ficha(ano=2024, autor="Outra pessoa"), ficha(ano=2027)]
+        resultado = self.executar(dados, "--coletanea", "--indice-json",
+                                  "--ano-entre", "2023", "2026", "--autor", "Ana Exemplo")
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertEqual([item["ano"] for item in json.loads(resultado.stdout)], [2026, 2023])
+        for opcoes in (("--coletanea", "--ano-entre", "2026", "2023"),
+                       ("--coletanea", "--ano-entre", "0", "2026"),
+                       ("--coletanea", "--ano-entre", "2023", "2026", "--ano", "2024"),
+                       ("--ano-entre", "2023", "2026")):
+            erro = self.executar(dados, *opcoes)
+            self.assertEqual(erro.returncode, 2)
+            self.assertEqual(erro.stdout, "")

@@ -130,6 +130,11 @@ coletânea, mantém a ordem e as repetições e retorna `[]` se não houver
 correspondências. Todas as fichas são validadas antes da saída; paráfrases,
 avaliações, palavras-chave e questões não são exportadas.
 
+Para selecionar edições de um período, use `--coletanea --ano-entre 2020 2026`.
+Os limites são inclusivos e o filtro pode ser combinado com autor, obra,
+referência, palavra-chave ou `--indice-json`, mas não com `--ano`.
+A ordem original da coletânea é preservada.
+
 ## Código e roteiro de estudo
 
 Como separar o texto atribuído à fonte da avaliação escrita pelo usuário no formato de saída? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
