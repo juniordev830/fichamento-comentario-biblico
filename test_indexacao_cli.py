@@ -60,3 +60,40 @@ class IndexacaoCliTest(unittest.TestCase):
                     self.assertEqual(resultado.returncode, 2)
                     self.assertEqual(resultado.stdout, b"")
                     self.assertIn(campo.encode(), resultado.stderr)
+
+    def test_filtra_ano_da_edicao_em_markdown_e_indice(self):
+        atuais = [
+            {**EXEMPLO, "ano": 2026, "autor": "Ana Ficção", "obra": "Primeira obra", "pagina_inicial": 10, "pagina_final": 11},
+            {**EXEMPLO, "ano": 2025, "autor": "Ana Ficção", "obra": "Outra edição"},
+            {**EXEMPLO, "ano": 2026, "autor": "Outra Pessoa", "obra": "Outra obra"},
+            {**EXEMPLO, "ano": 2026, "autor": "Ana Ficção", "obra": "Segunda obra"},
+        ]
+        args = ["--coletanea", "--ano", "2026", "--autor", "ANA FICCAO"]
+        markdown = cli(atuais, *args)
+        self.assertEqual(markdown.returncode, 0, markdown.stderr)
+        saida = markdown.stdout.decode("utf-8")
+        self.assertLess(saida.index("Primeira obra"), saida.index("Segunda obra"))
+        self.assertNotIn("Outra edição", saida)
+        self.assertNotIn("Outra obra", saida)
+
+        indice = cli(atuais, *args, "--indice-json")
+        self.assertEqual(indice.returncode, 0, indice.stderr)
+        registros = json.loads(indice.stdout)
+        self.assertEqual([r["obra"] for r in registros], ["Primeira obra", "Segunda obra"])
+        self.assertEqual([r["ano"] for r in registros], [2026, 2026])
+        self.assertTrue(all("parafrase" not in r for r in registros))
+        vazio = cli(atuais, "--coletanea", "--ano", "2024")
+        self.assertEqual(vazio.returncode, 0, vazio.stderr)
+        self.assertIn("Nenhuma ficha corresponde ao ano", vazio.stdout.decode("utf-8"))
+
+    def test_ano_invalido_nao_publica_saida(self):
+        for dados, args in (
+            ([EXEMPLO], ("--coletanea", "--ano", "0")),
+            ([EXEMPLO], ("--coletanea", "--ano", "2026.0")),
+            (EXEMPLO, ("--ano", "2026")),
+        ):
+            with self.subTest(args=args):
+                saida = cli(dados, *args)
+                self.assertEqual(saida.returncode, 2)
+                self.assertEqual(saida.stdout, b"")
+                self.assertIn(b"--ano", saida.stderr)
