@@ -117,7 +117,11 @@ Para consultar as fontes sem exportar as anotações, use:
 
 ```bash
 python app.py fichas.json --coletanea --indice-json --autor "Ana Exemplo" > indice.json
+python app.py fichas.json --coletanea --indice-json --autor "Ana Exemplo" --ano 2026 > indice-2026.json
 ```
+
+Use `--ano ANO` para consultar o ano exato da edição, tanto no Markdown da
+coletânea quanto no índice, sozinho ou junto de outros filtros.
 
 Cada item contém apenas `referencia`, `autor`, `obra`, `edicao`, `ano`,
 `pagina_inicial` e `pagina_final`. Em citações de uma página, os
