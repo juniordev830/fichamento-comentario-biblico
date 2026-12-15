@@ -208,8 +208,12 @@ def main():
     anos.add_argument("--ano", type=int, help="Filtrar a coletânea pelo ano exato da edição")
     anos.add_argument("--ano-entre", nargs=2, type=int, metavar=("INÍCIO", "FIM"),
                       help="Filtrar a coletânea por um intervalo inclusivo de anos da edição")
-    parser.add_argument("--indice-json", action="store_true", help="Exportar somente os dados bibliográficos da coletânea")
+    saidas_coletanea = parser.add_mutually_exclusive_group()
+    saidas_coletanea.add_argument("--contagem", action="store_true", help="Exportar só o total de fichas após os filtros")
+    saidas_coletanea.add_argument("--indice-json", action="store_true", help="Exportar somente os dados bibliográficos da coletânea")
     args = parser.parse_args()
+    if args.contagem and not args.coletanea:
+        parser.error("--contagem exige o modo --coletanea.")
     if args.indice_json and not args.coletanea:
         parser.error("--indice-json exige o modo --coletanea.")
 
@@ -245,7 +249,8 @@ def main():
         if args.coletanea:
             result = coletanea(
                 data, palavra_chave=args.palavra_chave, referencia=args.referencia,
-                autor=args.autor, obra=args.obra, ano=args.ano, ano_entre=args.ano_entre, indice_json=args.indice_json,
+                autor=args.autor, obra=args.obra, ano=args.ano, ano_entre=args.ano_entre,
+                indice_json=args.indice_json or args.contagem,
             )
         else:
             result = run(data)
@@ -255,7 +260,9 @@ def main():
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
-    if args.coletanea and not args.indice_json:
+    if args.contagem:
+        print(json.dumps({"total_fichas": len(result)}))
+    elif args.coletanea and not args.indice_json:
         print(result)
     elif args.markdown:
         print(result['markdown'])

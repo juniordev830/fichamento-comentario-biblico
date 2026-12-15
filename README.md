@@ -133,6 +133,12 @@ avaliações, palavras-chave e questões não são exportadas.
 Para selecionar edições de um período, use `--coletanea --ano-entre 2020 2026`.
 Os limites são inclusivos e o filtro pode ser combinado com autor, obra,
 referência, palavra-chave ou `--indice-json`, mas não com `--ano`.
+Para conferir só o número de fichas selecionadas, use
+`python app.py fichas.json --coletanea --contagem --ano 2026`.
+O JSON contém apenas `total_fichas`, sem nomes, referências ou anotações.
+Os filtros e a validação de todas as fichas continuam iguais; duplicatas
+continuam contando separadamente. Não combine com `--indice-json`.
+
 A ordem original da coletânea é preservada.
 
 ## Código e roteiro de estudo
