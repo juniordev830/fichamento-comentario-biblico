@@ -89,3 +89,24 @@ class IndiceJsonTest(unittest.TestCase):
             erro = self.executar(dados, *opcoes)
             self.assertEqual(erro.returncode, 2)
             self.assertEqual(erro.stdout, "")
+
+    def test_contagem_preserva_filtros_repeticoes_e_nao_exibe_fichas(self):
+        dados = [ficha(), ficha(), ficha(ano=2025), ficha(autor="Outra pessoa")]
+        opcoes = ("--coletanea", "--contagem", "--ano", "2026", "--autor", "Ana Exemplo")
+        resultado = self.executar(dados, *opcoes)
+        self.assertEqual(resultado.returncode, 0, resultado.stderr)
+        self.assertEqual(json.loads(resultado.stdout), {"total_fichas": 2})
+        vazio = self.executar(dados, "--coletanea", "--contagem", "--obra", "Ausente")
+        self.assertEqual(vazio.returncode, 0, vazio.stderr)
+        self.assertEqual(json.loads(vazio.stdout), {"total_fichas": 0})
+        invalido = self.executar(dados + [ficha(ano=2025, pagina_final=1)], *opcoes)
+        self.assertEqual(invalido.returncode, 2)
+        self.assertEqual(invalido.stdout, "")
+        self.assertIn("Ficha 5", invalido.stderr)
+
+    def test_contagem_exige_coletanea_e_nao_combina_com_indice(self):
+        for opcoes in (("--contagem",), ("--coletanea", "--contagem", "--indice-json")):
+            with self.subTest(opcoes=opcoes):
+                resultado = self.executar([ficha()], *opcoes)
+                self.assertEqual(resultado.returncode, 2)
+                self.assertEqual(resultado.stdout, "")
