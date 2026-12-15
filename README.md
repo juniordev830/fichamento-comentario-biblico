@@ -6,12 +6,15 @@ Monte uma ficha de pesquisa com edição, página, paráfrase e sua avaliação.
 
 ## Rodar
 
-Python 3.10 ou mais recente. Cada execução lê um JSON local e imprime outro JSON no terminal.
+Use Python 3.10 ou mais recente, sem dependências externas. Na raiz do clone, execute:
 
 ```bash
 python app.py exemplo.json
 python -m unittest -v
 ```
+
+O primeiro comando imprime uma ficha fictícia em JSON, com `fonte`,
+`localizador` (neste exemplo, `p. 45–46`) e `markdown`. O segundo executa a suíte de testes.
 
 ## Uso
 
@@ -55,7 +58,17 @@ cat exemplo.json | python app.py -
 ## Coletânea para o Obsidian
 
 Reúna de 1 a 200 fichas em uma lista JSON, com o mesmo formato de
-`exemplo.json` para cada elemento, e exporte tudo em um único documento:
+`exemplo.json` para cada elemento. O arquivo `fichas.json` dos comandos
+abaixo é uma entrada criada por você e não acompanha o clone. Para testar
+a coletânea agora, sem criar ou sobrescrever arquivos, use este exemplo
+em Bash:
+
+```bash
+python -c 'import json; from pathlib import Path; print(json.dumps([json.loads(Path("exemplo.json").read_text(encoding="utf-8"))]))' | python app.py - --coletanea
+```
+
+O terminal mostra a coletânea Markdown com uma ficha de João 15:1–8.
+Quando tiver seu próprio `fichas.json`, exporte-o assim:
 
 ```bash
 python app.py fichas.json --coletanea > coletanea.md
