@@ -87,14 +87,17 @@ def run(data, *, nivel=1):
 
 
 def chave_de_busca(value):
-    normalizado = unicodedata.normalize("NFD", " ".join(texto(value).casefold().split()))
-    return "".join(caractere for caractere in normalizado if not unicodedata.combining(caractere))
+    normalizado = unicodedata.normalize("NFD", texto(value).casefold())
+    sem_acentos = "".join(caractere for caractere in normalizado if not unicodedata.combining(caractere))
+    return " ".join(sem_acentos.split())
 
 
 def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None, obra=None, ano=None, ano_entre=None, indice_json=False):
     if not isinstance(dados, list) or not 1 <= len(dados) <= 200:
         raise ValueError("Use uma lista de 1 a 200 fichas.")
     filtro = None if palavra_chave is None else chave_de_busca(palavra_chave)
+    if filtro == "":
+        raise ValueError("--palavra-chave exige um texto não vazio após normalização.")
     referencia_busca = None if referencia is None else chave_de_busca(referencia)
     if referencia_busca == "":
         raise ValueError("--referencia exige um texto não vazio após normalização.")

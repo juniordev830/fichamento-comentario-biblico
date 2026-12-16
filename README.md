@@ -89,7 +89,8 @@ python app.py fichas.json --coletanea --palavra-chave "oração" > oracao.md
 ```
 
 O filtro compara a palavra-chave inteira, sem distinguir caixa, acentos ou
-variações de espaço. Fichas sem a palavra-chave não aparecem; a lista ainda
+variações de espaço. Um filtro textual formado apenas por acentos soltos é
+recusado em vez de gerar uma coletânea vazia. Fichas sem a palavra-chave não aparecem; a lista ainda
 é validada por inteiro antes da exportação.
 
 Para reunir fichas da mesma passagem sem editar a coletânea, use:

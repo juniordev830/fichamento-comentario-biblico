@@ -72,6 +72,15 @@ class ColetaneaTest(unittest.TestCase):
             self.assertEqual(resultado.stdout, b"")
             self.assertIn(b"palavra-chave", resultado.stderr)
 
+    def test_recusa_filtros_formados_apenas_por_acentos_soltos(self):
+        for opcao in ("--palavra-chave", "--referencia", "--autor", "--obra"):
+            for termo in ("\u0301", "\u0301 \u0300"):
+                with self.subTest(opcao=opcao, termo=termo):
+                    resultado = self.executar([FICHA], "--coletanea", opcao, termo)
+                    self.assertEqual(resultado.returncode, 2)
+                    self.assertEqual(resultado.stdout, b"")
+                    self.assertIn(opcao.encode(), resultado.stderr)
+
     def test_identifica_referencias_repetidas_na_ordem_original(self):
         fichas = [
             dict(FICHA, referencia="Passagem de teste", autor="Autor Alfa"),
