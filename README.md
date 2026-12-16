@@ -4,6 +4,13 @@
 
 Monte uma ficha de pesquisa com edição, página, paráfrase e sua avaliação.
 
+## Conferir a fonte sem compartilhar o fichamento
+
+Na raiz do projeto, use `python app.py exemplo.json --fonte-json` para
+obter apenas `fonte` (a citação bibliográfica) e `localizador` (as páginas).
+A opção valida a ficha inteira, mas não imprime paráfrase, avaliação,
+palavras-chave nem perguntas. Não altera o arquivo.
+
 ## Rodar
 
 Use Python 3.10 ou mais recente, sem dependências externas. Na raiz do clone, execute:
