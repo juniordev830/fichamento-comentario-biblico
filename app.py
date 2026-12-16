@@ -92,7 +92,7 @@ def chave_de_busca(value):
     return " ".join(sem_acentos.split())
 
 
-def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None, obra=None, ano=None, ano_entre=None, indice_json=False):
+def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None, obra=None, edicao=None, ano=None, ano_entre=None, indice_json=False):
     if not isinstance(dados, list) or not 1 <= len(dados) <= 200:
         raise ValueError("Use uma lista de 1 a 200 fichas.")
     filtro = None if palavra_chave is None else chave_de_busca(palavra_chave)
@@ -107,6 +107,9 @@ def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None, obra=No
     obra_busca = None if obra is None else chave_de_busca(obra)
     if obra_busca == "":
         raise ValueError("--obra exige um texto não vazio após normalização.")
+    edicao_busca = None if edicao is None else chave_de_busca(edicao)
+    if edicao_busca == "":
+        raise ValueError("--edicao exige um texto não vazio após normalização.")
     ano_busca = None if ano is None else inteiro(ano, 1)
     if ano_entre is not None:
         primeiro, ultimo = (inteiro(valor, 1) for valor in ano_entre)
@@ -121,6 +124,8 @@ def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None, obra=No
             if autor_busca is not None and chave_de_busca(ficha["autor"]) != autor_busca:
                 continue
             if obra_busca is not None and chave_de_busca(ficha["obra"]) != obra_busca:
+                continue
+            if edicao_busca is not None and chave_de_busca(ficha["edicao"]) != edicao_busca:
                 continue
             if ano_busca is not None and ficha["ano"] != ano_busca:
                 continue
@@ -157,12 +162,14 @@ def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None, obra=No
             titulo += f" (ficha {ocorrencias[titulo]} de {total})"
         documento.append(titulo + corpo)
     if not fichas:
-        if sum(valor is not None for valor in (referencia_busca, filtro, autor_busca, obra_busca, ano_busca, ano_entre)) > 1:
+        if sum(valor is not None for valor in (referencia_busca, filtro, autor_busca, obra_busca, edicao_busca, ano_busca, ano_entre)) > 1:
             documento.append("Nenhuma ficha corresponde aos filtros informados.")
         elif ano_entre is not None:
             documento.append("Nenhuma ficha corresponde ao intervalo de anos.")
         elif ano_busca is not None:
             documento.append("Nenhuma ficha corresponde ao ano.")
+        elif edicao_busca is not None:
+            documento.append("Nenhuma ficha corresponde à edição.")
         elif obra_busca is not None:
             documento.append("Nenhuma ficha corresponde à obra.")
         elif autor_busca is not None:
@@ -208,6 +215,7 @@ def main():
     parser.add_argument("--referencia", help="Filtrar a coletânea por uma referência completa")
     parser.add_argument("--autor", help="Filtrar a coletânea pelo nome completo de um autor")
     parser.add_argument("--obra", help="Filtrar a coletânea pelo título completo da obra")
+    parser.add_argument("--edicao", help="Filtrar a coletânea pelo texto completo da edição")
     anos = parser.add_mutually_exclusive_group()
     anos.add_argument("--ano", type=int, help="Filtrar a coletânea pelo ano exato da edição")
     anos.add_argument("--ano-entre", nargs=2, type=int, metavar=("INÍCIO", "FIM"),
@@ -233,6 +241,9 @@ def main():
     if args.obra is not None and (not args.coletanea or not args.obra.strip()):
         parser.error("--obra exige um texto não vazio e o modo --coletanea.")
 
+    if args.edicao is not None and (not args.coletanea or not args.edicao.strip()):
+        parser.error("--edicao exige um texto não vazio e o modo --coletanea.")
+
     if args.ano is not None and (not args.coletanea or args.ano < 1):
         parser.error("--ano exige um inteiro positivo e o modo --coletanea.")
 
@@ -253,7 +264,7 @@ def main():
         if args.coletanea:
             result = coletanea(
                 data, palavra_chave=args.palavra_chave, referencia=args.referencia,
-                autor=args.autor, obra=args.obra, ano=args.ano, ano_entre=args.ano_entre,
+                autor=args.autor, obra=args.obra, edicao=args.edicao, ano=args.ano, ano_entre=args.ano_entre,
                 indice_json=args.indice_json or args.contagem,
             )
         else:

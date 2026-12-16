@@ -132,6 +132,12 @@ caixa, acentos ou variações de espaço. O filtro aceita também
 `--referencia` e `--palavra-chave`. As fichas preservam a ordem da lista e
 todas são validadas antes da exportação, mesmo as que não correspondem.
 
+Para distinguir edições da mesma obra, use, por exemplo,
+`python app.py fichas.json --coletanea --edicao "2ª edição" --indice-json`.
+O texto inteiro da edição deve corresponder, ignorando caixa, acentos e
+variações de espaço. A opção combina com os demais filtros, preserva a
+ordem das fichas e não altera a entrada.
+
 ### Índice bibliográfico em JSON
 
 Para consultar as fontes sem exportar as anotações, use:
