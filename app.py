@@ -203,6 +203,7 @@ def main():
     formatos = parser.add_mutually_exclusive_group()
     formatos.add_argument("--coletanea", action="store_true", help="Exportar uma lista de fichas em um Markdown")
     formatos.add_argument("--markdown", action="store_true", help="Exportar a ficha de leitura em MARKDOWN")
+    formatos.add_argument("--fonte-json", action="store_true", help="Mostrar só a fonte e o localizador de uma ficha")
     parser.add_argument("--palavra-chave", help="Filtrar a coletânea por uma palavra-chave completa")
     parser.add_argument("--referencia", help="Filtrar a coletânea por uma referência completa")
     parser.add_argument("--autor", help="Filtrar a coletânea pelo nome completo de um autor")
@@ -267,6 +268,9 @@ def main():
         print(json.dumps({"total_fichas": len(result)}))
     elif args.coletanea and not args.indice_json:
         print(result)
+    elif args.fonte_json:
+        print(json.dumps({campo: result[campo] for campo in ("fonte", "localizador")},
+                         ensure_ascii=False, indent=2, allow_nan=False))
     elif args.markdown:
         print(result['markdown'])
     else:
