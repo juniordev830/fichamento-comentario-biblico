@@ -11,6 +11,24 @@ obter apenas `fonte` (a citação bibliográfica) e `localizador` (as páginas).
 A opção valida a ficha inteira, mas não imprime paráfrase, avaliação,
 palavras-chave nem perguntas. Não altera o arquivo.
 
+## Arquitetura e fluxo de dados
+
+```mermaid
+flowchart TD
+    input["JSON de arquivo ou stdin"] --> cli["CLI: leitura e validação do JSON"]
+    cli --> one["Ficha: valida fonte, páginas e anotações"]
+    cli --> many["Coletânea: valida fichas e aplica filtros"]
+    one --> sheet["Ficha em JSON ou Markdown"]
+    one --> ref["Somente fonte e páginas"]
+    many --> output["Markdown, índice JSON ou contagem"]
+```
+
+A CLI em [app.py](app.py) lê o JSON localmente, sem modificar a entrada.
+Uma ficha gera JSON ou Markdown; com `--fonte-json`, valida a ficha inteira,
+mas só imprime a citação e as páginas. A coletânea valida as fichas, aplica
+os filtros opcionais e imprime Markdown, um índice JSON ou apenas a contagem.
+O [guia do código](docs/ENGENHARIA_REVERSA.md) detalha as funções internas.
+
 ## Rodar
 
 Use Python 3.10 ou mais recente, sem dependências externas. Na raiz do clone, execute:
