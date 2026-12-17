@@ -15,12 +15,36 @@ palavras-chave nem perguntas. Não altera o arquivo.
 
 ```mermaid
 flowchart TD
-    input["JSON de arquivo ou stdin"] --> cli["CLI: leitura e validação do JSON"]
-    cli --> one["Ficha: valida fonte, páginas e anotações"]
-    cli --> many["Coletânea: valida fichas e aplica filtros"]
-    one --> sheet["Ficha em JSON ou Markdown"]
-    one --> ref["Somente fonte e páginas"]
-    many --> output["Markdown, índice JSON ou contagem"]
+    subgraph inpt["ENTRADA"]
+        input("Arquivo ou teclado<br/>JSON")
+        cli("Leitura e validação JSON<br/>app.py · main")
+        input -->|"fornece dados"| cli
+    end
+    subgraph core["FICHAS E COLETÂNEAS"]
+        one("Valida ficha<br/>app.py · run")
+        many("Valida e filtra coletânea<br/>app.py · coletanea")
+        many -->|"valida cada ficha"| one
+    end
+    subgraph out["SAÍDAS NO TERMINAL"]
+        sheet("Ficha completa<br/>JSON ou Markdown")
+        ref("Citação e páginas<br/>--fonte-json")
+        report("Relatório da coletânea<br/>Markdown, índice ou contagem")
+    end
+    cli -->|"processa ficha"| one
+    cli -->|"processa coletânea"| many
+    one -->|"apresenta ficha"| sheet
+    one -->|"omite anotações"| ref
+    many -->|"apresenta filtrados"| report
+    classDef blue fill:#f0f4ff,stroke:#5975a2,color:#17243b
+    classDef green fill:#effbf4,stroke:#537b66,color:#17243b
+    classDef peach fill:#fff6eb,stroke:#95664c,color:#17243b
+    class input,cli blue
+    class one,many green
+    class sheet,ref,report peach
+    style inpt fill:#dce7fa,stroke:#5975a2,color:#17243b,rx:12px,ry:12px
+    style core fill:#dceee5,stroke:#537b66,color:#17243b,rx:12px,ry:12px
+    style out fill:#f5e6d9,stroke:#95664c,color:#17243b,rx:12px,ry:12px
+    linkStyle default stroke:#806b99,stroke-width:1.3px
 ```
 
 A CLI em [app.py](app.py) lê o JSON localmente, sem modificar a entrada.
