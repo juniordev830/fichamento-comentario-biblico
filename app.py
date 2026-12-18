@@ -211,6 +211,8 @@ def main():
     formatos.add_argument("--coletanea", action="store_true", help="Exportar uma lista de fichas em um Markdown")
     formatos.add_argument("--markdown", action="store_true", help="Exportar a ficha de leitura em MARKDOWN")
     formatos.add_argument("--fonte-json", action="store_true", help="Mostrar só a fonte e o localizador de uma ficha")
+    formatos.add_argument("--questoes-json", action="store_true",
+                          help="Exportar só as questões de pesquisa de uma ficha")
     parser.add_argument("--palavra-chave", help="Filtrar a coletânea por uma palavra-chave completa")
     parser.add_argument("--referencia", help="Filtrar a coletânea por uma referência completa")
     parser.add_argument("--autor", help="Filtrar a coletânea pelo nome completo de um autor")
@@ -281,6 +283,9 @@ def main():
         print(result)
     elif args.fonte_json:
         print(json.dumps({campo: result[campo] for campo in ("fonte", "localizador")},
+                         ensure_ascii=False, indent=2, allow_nan=False))
+    elif args.questoes_json:
+        print(json.dumps({"questoes": result.get("questoes", [])},
                          ensure_ascii=False, indent=2, allow_nan=False))
     elif args.markdown:
         print(result['markdown'])

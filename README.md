@@ -13,38 +13,44 @@ palavras-chave nem perguntas. Não altera o arquivo.
 
 ## Arquitetura e fluxo de dados
 
+<!-- mapa-arquitetura: referencia-2026-12-17 -->
 ```mermaid
 flowchart TD
-    subgraph inpt["ENTRADA"]
-        input("Arquivo ou teclado<br/>JSON")
-        cli("Leitura e validação JSON<br/>app.py · main")
-        input -->|"fornece dados"| cli
+    subgraph MAPA["Fluxo do projeto"]
+        subgraph inpt["ENTRADA"]
+            input("Arquivo ou teclado<br/>JSON")
+            cli("Leitura e validação JSON<br/>app.py · main")
+            input -->|"fornece dados"| cli
+        end
+        subgraph core["FICHAS E COLETÂNEAS"]
+            one("Valida ficha<br/>app.py · run")
+            many("Valida e filtra coletânea<br/>app.py · coletanea")
+            many -->|"valida cada ficha"| one
+        end
+        subgraph out["SAÍDAS NO TERMINAL"]
+            sheet("Ficha completa<br/>JSON ou Markdown")
+            ref("Citação e páginas<br/>--fonte-json")
+            questions("Questões de pesquisa<br/>--questoes-json")
+            report("Relatório da coletânea<br/>Markdown, índice ou contagem")
+        end
+        cli -->|"processa ficha"| one
+        cli -->|"processa coletânea"| many
+        one -->|"apresenta ficha"| sheet
+        one -->|"omite anotações"| ref
+        one -->|"seleciona só perguntas"| questions
+        many -->|"apresenta filtrados"| report
     end
-    subgraph core["FICHAS E COLETÂNEAS"]
-        one("Valida ficha<br/>app.py · run")
-        many("Valida e filtra coletânea<br/>app.py · coletanea")
-        many -->|"valida cada ficha"| one
-    end
-    subgraph out["SAÍDAS NO TERMINAL"]
-        sheet("Ficha completa<br/>JSON ou Markdown")
-        ref("Citação e páginas<br/>--fonte-json")
-        report("Relatório da coletânea<br/>Markdown, índice ou contagem")
-    end
-    cli -->|"processa ficha"| one
-    cli -->|"processa coletânea"| many
-    one -->|"apresenta ficha"| sheet
-    one -->|"omite anotações"| ref
-    many -->|"apresenta filtrados"| report
+
     classDef blue fill:#f0f4ff,stroke:#5975a2,color:#17243b
     classDef green fill:#effbf4,stroke:#537b66,color:#17243b
     classDef peach fill:#fff6eb,stroke:#95664c,color:#17243b
     class input,cli blue
     class one,many green
-    class sheet,ref,report peach
+    class sheet,ref,report,questions peach
     style inpt fill:#dce7fa,stroke:#5975a2,color:#17243b,rx:12px,ry:12px
     style core fill:#dceee5,stroke:#537b66,color:#17243b,rx:12px,ry:12px
     style out fill:#f5e6d9,stroke:#95664c,color:#17243b,rx:12px,ry:12px
-    linkStyle default stroke:#806b99,stroke-width:1.3px
+    style MAPA fill:#e4e8fb,stroke:#9b8cba,color:#232642,rx:14,ry:14
 ```
 
 A CLI em [app.py](app.py) lê o JSON localmente, sem modificar a entrada.
@@ -70,6 +76,14 @@ O primeiro comando imprime uma ficha fictícia em JSON, com `fonte`,
 Preencha a página da edição consultada. O exemplo usa uma obra fictícia para demonstrar o formato. O programa separa a paráfrase da sua avaliação e exporta a ficha no campo `markdown`.
 
 ## Palavras-chave e questões de pesquisa
+
+Para compartilhar só as questões de uma ficha, execute
+`python app.py exemplo.json --questoes-json`. A saída é um objeto JSON com
+`questoes`: as perguntas mantêm a ordem, sem repetições idênticas, ou a lista
+fica vazia se o campo não existir. A ficha inteira ainda é validada, mas a
+saída não inclui a fonte, a paráfrase, a avaliação nem as palavras-chave.
+O arquivo de entrada não é alterado.
+
 
 Acrescente, se desejar, listas de textos ao JSON da ficha:
 
