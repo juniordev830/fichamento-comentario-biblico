@@ -57,7 +57,7 @@ def texto_com_cercas_fechadas(value, campo):
     return corpo
 
 
-def run(data, *, nivel=1):
+def run(data, *, nivel=1, incluir_markdown=True):
     if not isinstance(data, dict):
         raise ValueError("A entrada deve ser um objeto JSON.")
     inicio = inteiro(data["pagina_inicial"], 1)
@@ -68,22 +68,27 @@ def run(data, *, nivel=1):
     referencia = texto(data["referencia"])
     parafrase = texto_com_cercas_fechadas(data["parafrase"], "parafrase")
     avaliacao = texto_com_cercas_fechadas(data["avaliacao"], "avaliacao")
-    titulo = "#" * nivel
-    secao = "#" * (nivel + 1)
-    markdown = (
-        f"{titulo} {texto_markdown(referencia)}\n\n{texto_markdown(fonte)}"
-        f"\n\n{secao} Paráfrase\n\n{parafrase}\n\n{secao} Avaliação\n\n{avaliacao}"
-    )
+    resultado = {"fonte": fonte, "localizador": pagina}
+    if incluir_markdown:
+        titulo = "#" * nivel
+        secao = "#" * (nivel + 1)
+        markdown = (
+            f"{titulo} {texto_markdown(referencia)}\n\n{texto_markdown(fonte)}"
+            f"\n\n{secao} Paráfrase\n\n{parafrase}\n\n{secao} Avaliação\n\n{avaliacao}"
+        )
     extras = {}
     for campo, rotulo in (("palavras_chave", "Palavras-chave"), ("questoes", "Questões de pesquisa")):
         if campo not in data:
             continue
         itens = lista_de_textos(data[campo], campo)
         extras[campo] = itens
-        if itens:
+        if incluir_markdown and itens:
             marcadores = "\n".join(f"- {texto_markdown(item)}" for item in itens)
             markdown += f"\n\n{secao} {rotulo}\n\n{marcadores}"
-    return {"fonte": fonte, "localizador": pagina, "markdown": markdown, **extras}
+    if incluir_markdown:
+        resultado["markdown"] = markdown
+    resultado.update(extras)
+    return resultado
 
 
 def chave_de_busca(value):
@@ -118,7 +123,7 @@ def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None, obra=No
     fichas = []
     for indice, ficha in enumerate(dados, 1):
         try:
-            validada = run(ficha, nivel=2)
+            validada = run(ficha, nivel=2, incluir_markdown=not indice_json)
             if referencia_busca is not None and chave_de_busca(ficha["referencia"]) != referencia_busca:
                 continue
             if autor_busca is not None and chave_de_busca(ficha["autor"]) != autor_busca:
@@ -268,7 +273,7 @@ def main():
                 indice_json=args.indice_json or args.contagem,
             )
         else:
-            result = run(data)
+            result = run(data, incluir_markdown=not args.fonte_json)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
     except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
