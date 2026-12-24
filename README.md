@@ -17,7 +17,7 @@ palavras-chave nem perguntas. Não altera o arquivo.
 flowchart TD
     subgraph inpt["ENTRADA"]
         input("Arquivo ou teclado<br/>JSON")
-        cli("Leitura e validação JSON<br/>app.py · main")
+        cli("Leitura limitada e validação JSON<br/>app.py · ler_entrada / main")
         input -->|"fornece dados"| cli
     end
     subgraph core["FICHAS E COLETÂNEAS"]
@@ -215,3 +215,19 @@ A ordem original da coletânea é preservada.
 Como separar o texto atribuído à fonte da avaliação escrita pelo usuário no formato de saída? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
 
 Mantido por [João Junior](https://github.com/juniordev830).
+
+## Distribuição v1.0.0 e privacidade
+
+O escopo desta versão é a CLI local Linux de fichamento de comentários e
+coletâneas, com saída JSON/Markdown e sem serviços externos. A licença
+[MIT](LICENSE) acompanha o pacote de código-fonte. Consulte o
+[guia de distribuição](docs/DISTRIBUICAO.md) para direitos, limites,
+construção reproduzível, atualização e reversão. A ferramenta não
+fornece conteúdo de comentários; use suas próprias anotações autorizadas.
+
+A entrada de até 1.000.000 bytes é somente leitura. Arquivos especiais
+e links simbólicos finais são recusados. Use `--contagem` para totais sem
+dados pessoais; `--fonte-json` e `--indice-json` ainda revelam metadados
+bibliográficos. Não use a entrada original como destino do
+redirecionamento de saída. Em erro de dados a CLI não imprime relatórios
+parciais; o shell pode truncar arquivos redirecionados antes da execução.

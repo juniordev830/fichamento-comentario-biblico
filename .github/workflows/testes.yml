@@ -24,3 +24,14 @@ jobs:
         run: python -m unittest discover -v
       - name: Executar exemplo
         run: python app.py exemplo.json
+      - name: Verificar distribuição reproduzível e execução isolada
+        run: |
+          pasta=$(mktemp -d)
+          python tools/package.py "$pasta/primeiro.zip"
+          python tools/package.py "$pasta/segundo.zip"
+          cmp "$pasta/primeiro.zip" "$pasta/segundo.zip"
+          python -m zipfile -e "$pasta/primeiro.zip" "$pasta"
+          cd "$pasta/fichamento-comentario-biblico-1.0.0"
+          python -m unittest discover -v
+          python app.py exemplo.json --fonte-json
+          python tools/benchmark.py
