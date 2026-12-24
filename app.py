@@ -12,6 +12,8 @@ def texto(value, *, preservar_espacos=False):
         value.encode("utf-8")
     except UnicodeEncodeError as erro:
         raise ValueError("Texto contém caracteres Unicode inválidos.") from erro
+    if re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", value):
+        raise ValueError("Texto contém caracteres de controle não permitidos.")
     return value if preservar_espacos else value.strip()
 
 
@@ -187,7 +189,8 @@ def coletanea(dados, *, palavra_chave=None, referencia=None, autor=None, obra=No
 
 
 import argparse
-from contextlib import nullcontext
+import os
+import stat
 import sys
 import json
 from pathlib import Path
@@ -197,7 +200,7 @@ def objeto_sem_campos_repetidos(pares):
     objeto = {}
     for chave, valor in pares:
         if chave in objeto:
-            raise ValueError(f"Campo JSON repetido: {chave!r}.")
+            raise ValueError("Campo JSON repetido.")
         objeto[chave] = valor
     return objeto
 
@@ -207,6 +210,26 @@ def rejeitar_constante_json(constante):
 
 
 MAX_JSON_BYTES = 1_000_000
+
+
+def ler_entrada(caminho):
+    """Limita a leitura e não segue links finais nem bloqueia em FIFOs POSIX."""
+    if caminho == "-":
+        return sys.stdin.buffer.read(MAX_JSON_BYTES + 1)
+    path = Path(caminho)
+    antes = path.lstat()
+    if not stat.S_ISREG(antes.st_mode):
+        raise ValueError("A entrada deve ser um arquivo regular ou stdin.")
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+    fd = os.open(path, flags)
+    try:
+        aberto = os.fstat(fd)
+        if not stat.S_ISREG(aberto.st_mode) or (antes.st_dev, antes.st_ino) != (aberto.st_dev, aberto.st_ino):
+            raise ValueError("Arquivo de entrada alterado antes da leitura.")
+        with os.fdopen(fd, "rb", closefd=False) as source:
+            return source.read(MAX_JSON_BYTES + 1)
+    finally:
+        os.close(fd)
 
 
 def main():
@@ -256,9 +279,7 @@ def main():
         parser.error("--ano-entre exige o modo --coletanea.")
 
     try:
-        entrada = nullcontext(sys.stdin.buffer) if args.entrada == "-" else Path(args.entrada).open("rb")
-        with entrada as source:
-            raw = source.read(MAX_JSON_BYTES + 1)
+        raw = ler_entrada(args.entrada)
         if len(raw) > MAX_JSON_BYTES:
             raise ValueError("JSON excede o limite de 1 MB.")
         data = json.loads(
@@ -276,7 +297,11 @@ def main():
             result = run(data, incluir_markdown=not args.fonte_json)
     except RecursionError:
         parser.exit(2, "O JSON tem níveis de aninhamento demais.\n")
-    except (KeyError, TypeError, ValueError, UnicodeError, OSError) as exc:
+    except UnicodeError:
+        parser.exit(2, "Erro nos dados: use UTF-8 válido.\n")
+    except OSError:
+        parser.exit(2, "Erro na execução: não foi possível ler a entrada.\n")
+    except (KeyError, TypeError, ValueError) as exc:
         parser.exit(2, f"Erro nos dados ou na execução: {exc}\n")
 
     sys.stdout.reconfigure(encoding="utf-8", newline="\n")
