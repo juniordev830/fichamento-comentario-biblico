@@ -8,11 +8,17 @@ Registro de fonte, edição, páginas, paráfrase e avaliação. app.py valida o
 
 **Revisão de referência** · `af9f451a0764`.
 
+A CLI valida a ficha completa antes de renderizar ou selecionar campos.
+As saídas `--fonte-json` e `--questoes-json` omitem paráfrase e avaliação
+e não constroem o Markdown. A coletânea valida todas as fichas, mesmo as
+que não passam pelos filtros.
+
 ## Mapa do código
 
 | Caminho | Papel de leitura | Símbolos selecionados |
 | --- | --- | --- |
 | [app.py](../app.py) | Ponto de leitura para entrada ou composição | `texto`, `inteiro`, `texto_markdown`, `run`, `objeto_sem_campos_repetidos`, `rejeitar_constante_json`, `main` |
+| [tools/package.py](../tools/package.py) | Constrói o ZIP reproduzível com lista explícita de arquivos | `construir`, `main` |
 
 ## Roteiro de estudo e desenvolvimento
 

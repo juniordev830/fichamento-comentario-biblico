@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 
@@ -21,7 +22,7 @@ class QuestoesJsonTest(unittest.TestCase):
         return subprocess.run(
             [sys.executable, APP, "-", "--questoes-json", *args],
             input=json.dumps(self.ficha), encoding="utf-8",
-            capture_output=True, check=False,
+            capture_output=True, check=False, timeout=3,
         )
 
     def test_exposes_only_questions_in_order(self):
@@ -43,6 +44,31 @@ class QuestoesJsonTest(unittest.TestCase):
         self.assertEqual(result.stdout, "")
 
     def test_cannot_mix_output_modes(self):
-        result = self.cli("--fonte-json")
+        for modo in ("--fonte-json", "--markdown", "--coletanea", "--indice-json", "--contagem"):
+            with self.subTest(modo=modo):
+                result = self.cli(modo)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+
+    def test_invalid_questions_do_not_disclose_private_content(self):
+        self.ficha["questoes"] = ["\x00MARCADOR_PRIVADO"]
+        result = self.cli()
         self.assertEqual(result.returncode, 2)
         self.assertEqual(result.stdout, "")
+        self.assertNotIn("MARCADOR_PRIVADO", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_file_export_preserves_original_and_omits_other_fields(self):
+        self.ficha["questoes"] = ["Como interpretar a passagem?"]
+        with tempfile.TemporaryDirectory() as pasta:
+            entrada = Path(pasta) / "ficha.json"
+            original = json.dumps(self.ficha, ensure_ascii=False).encode("utf-8")
+            entrada.write_bytes(original)
+            result = subprocess.run(
+                [sys.executable, APP, entrada, "--questoes-json"],
+                encoding="utf-8", capture_output=True, check=False, timeout=3,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout), {"questoes": self.ficha["questoes"]})
+            self.assertEqual(result.stderr, "")
+            self.assertEqual(entrada.read_bytes(), original)

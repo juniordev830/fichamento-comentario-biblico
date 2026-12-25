@@ -1,10 +1,15 @@
-# Distribuição local v1.0.0
+# Distribuição local v1.1.0
 
 Escopo: CLI Python 3.10+ para fichamento individual, coletâneas (1–200
 fichas), filtros e exportações JSON/Markdown. Sem servidor, conta,
 sincronização, telemetria, OCR ou leitor de comentários bíblicos. Plataforma
 de referência: Linux; Python 3.10 e 3.12 no CI. Só usa biblioteca padrão.
 O pacote de código-fonte não inclui o interpretador Python.
+
+A versão 1.1.0 acrescenta a exportação isolada de questões
+(`--questoes-json`) à versão 1.0.0, mantendo as entradas e saídas anteriores.
+A lista explícita do ZIP contém todos os testes `test_*.py` da raiz; um
+teste de inventário verifica sua presença e conteúdo.
 
 ## Direitos
 
@@ -22,7 +27,7 @@ Na raiz, em um checkout limpo da revisão validada:
 
 `python -m unittest discover -v`
 
-`python tools/package.py /tmp/fichamento-comentario-biblico-1.0.0.zip`
+`python tools/package.py /tmp/fichamento-comentario-biblico-1.1.0.zip`
 
 O script usa lista explícita de arquivos, horários e permissões fixos,
 sem compressão, de modo que duas construções a partir do mesmo conteúdo
@@ -30,8 +35,9 @@ sejam byte a byte iguais. Não inclui dados locais, históricos Git ou
 ambientes virtuais, e não sobrescreve um destino existente.
 
 Extraia o ZIP em uma pasta nova, entre em
-`fichamento-comentario-biblico-1.0.0` e rode os testes novamente e
-`python app.py exemplo.json --fonte-json`. Compare o SHA-256 antes de
+`fichamento-comentario-biblico-1.1.0` e rode os testes novamente e
+`python app.py exemplo.json --fonte-json` e
+`python app.py exemplo.json --questoes-json`. Compare o SHA-256 antes de
 distribuir. O CI repete a reconstrução e testa o conteúdo extraído.
 
 ## Dados e reversão
@@ -47,8 +53,9 @@ O retorno é 0 em sucesso e 2 em dados/argumentos inválidos. A saída
 completa e Markdown incluem anotações; arquivos Markdown são conteúdo
 autoral, não HTML sanitizado. Consulte apenas entradas confiáveis.
 A contagem não revela nomes, páginas ou notas. Índice e fonte JSON
-exibem metadados bibliográficos, não anotações. Erros de leitura e chaves
-duplicadas não imprimem caminhos nem chaves; argumentos digitados no
+exibem metadados bibliográficos, não anotações. Questões JSON exibem
+apenas as perguntas, que também podem conter dados privados. Erros de
+leitura e chaves duplicadas não imprimem caminhos nem chaves; argumentos digitados no
 terminal podem ficar no histórico do shell. Redirecionamento `>` é
 controlado pelo shell e pode truncar um arquivo mesmo se a CLI falhar.
 Use destino novo e confira o código de retorno antes de publicar.
