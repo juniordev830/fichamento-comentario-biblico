@@ -6,7 +6,7 @@ from pathlib import Path
 from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 PREFIX = f"fichamento-comentario-biblico-{VERSION}"
 FILES = (
     "LICENSE", "README.md", "app.py", "exemplo.json",
@@ -17,7 +17,8 @@ FILES = (
     "docs/DISTRIBUICAO.md",
     "test_app.py", "test_cercas_markdown.py", "test_coletanea.py",
     "test_edicao.py", "test_fonte_json.py", "test_indexacao_cli.py",
-    "test_indice_json.py", "test_json_size_limit.py", "test_privacidade.py",
+    "test_indice_json.py", "test_json_size_limit.py", "test_package.py",
+    "test_privacidade.py", "test_questoes_json.py",
     "test_renderizacao_resumida.py", "test_saida_markdown.py",
     "test_stdin.py", "test_validation.py",
     "tools/package.py", "tools/benchmark.py",

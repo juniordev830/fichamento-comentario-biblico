@@ -31,7 +31,9 @@ jobs:
           python tools/package.py "$pasta/segundo.zip"
           cmp "$pasta/primeiro.zip" "$pasta/segundo.zip"
           python -m zipfile -e "$pasta/primeiro.zip" "$pasta"
-          cd "$pasta/fichamento-comentario-biblico-1.0.0"
+          prefixo=$(python -c 'from tools.package import PREFIX; print(PREFIX)')
+          cd "$pasta/$prefixo"
           python -m unittest discover -v
           python app.py exemplo.json --fonte-json
+          python app.py exemplo.json --questoes-json
           python tools/benchmark.py

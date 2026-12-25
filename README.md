@@ -28,19 +28,21 @@ flowchart TD
     subgraph out["SAÍDAS NO TERMINAL"]
         sheet("Ficha completa<br/>JSON ou Markdown")
         ref("Citação e páginas<br/>--fonte-json")
+        perguntas("Questões de pesquisa<br/>--questoes-json")
         report("Relatório da coletânea<br/>Markdown, índice ou contagem")
     end
     cli -->|"processa ficha"| one
     cli -->|"processa coletânea"| many
     one -->|"apresenta ficha"| sheet
     one -->|"omite anotações"| ref
+    one -->|"seleciona questões"| perguntas
     many -->|"apresenta filtrados"| report
     classDef blue fill:#f0f4ff,stroke:#5975a2,color:#17243b
     classDef green fill:#effbf4,stroke:#537b66,color:#17243b
     classDef peach fill:#fff6eb,stroke:#95664c,color:#17243b
     class input,cli blue
     class one,many green
-    class sheet,ref,report peach
+    class sheet,ref,perguntas,report peach
     style inpt fill:#dce7fa,stroke:#5975a2,color:#17243b,rx:12px,ry:12px
     style core fill:#dceee5,stroke:#537b66,color:#17243b,rx:12px,ry:12px
     style out fill:#f5e6d9,stroke:#95664c,color:#17243b,rx:12px,ry:12px
@@ -49,7 +51,8 @@ flowchart TD
 
 A CLI em [app.py](app.py) lê o JSON localmente, sem modificar a entrada.
 Uma ficha gera JSON ou Markdown; com `--fonte-json`, valida a ficha inteira,
-mas só imprime a citação e as páginas. A coletânea valida as fichas, aplica
+mas só imprime a citação e as páginas; com `--questoes-json`, imprime
+apenas as questões de pesquisa. A coletânea valida as fichas, aplica
 os filtros opcionais e imprime Markdown, um índice JSON ou apenas a contagem.
 O [guia do código](docs/ENGENHARIA_REVERSA.md) detalha as funções internas.
 
@@ -216,7 +219,7 @@ Como separar o texto atribuído à fonte da avaliação escrita pelo usuário no
 
 Mantido por [João Junior](https://github.com/juniordev830).
 
-## Distribuição v1.0.0 e privacidade
+## Distribuição v1.1.0 e privacidade
 
 O escopo desta versão é a CLI local Linux de fichamento de comentários e
 coletâneas, com saída JSON/Markdown e sem serviços externos. A licença
@@ -228,10 +231,15 @@ fornece conteúdo de comentários; use suas próprias anotações autorizadas.
 A entrada de até 1.000.000 bytes é somente leitura. Arquivos especiais
 e links simbólicos finais são recusados. Use `--contagem` para totais sem
 dados pessoais; `--fonte-json` e `--indice-json` ainda revelam metadados
-bibliográficos. Não use a entrada original como destino do
-redirecionamento de saída. Em erro de dados a CLI não imprime relatórios
+bibliográficos. `--questoes-json` ainda revela o texto das perguntas.
+Não use a entrada original como destino do redirecionamento de saída. Em erro de dados a CLI não imprime relatórios
 parciais; o shell pode truncar arquivos redirecionados antes da execução.
 
 ## Exportar perguntas de uma ficha
 
-Use `python app.py exemplo.json --questoes-json` para obter apenas o campo `questoes`. Uma ficha sem perguntas retorna `{"questoes": []}`. A opção é exclusiva para uma ficha e não inclui o texto ou a avaliação.
+Use `python app.py exemplo.json --questoes-json` para obter apenas o campo
+`questoes`. Uma ficha sem perguntas retorna `{"questoes": []}`. A opção é
+exclusiva para uma ficha, valida todos os seus campos e não inclui a
+paráfrase, a avaliação nem os metadados bibliográficos. A entrada permanece
+inalterada. O texto das perguntas é exibido: confira se ele contém dados
+privados antes de compartilhar a saída.
