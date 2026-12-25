@@ -231,3 +231,7 @@ dados pessoais; `--fonte-json` e `--indice-json` ainda revelam metadados
 bibliográficos. Não use a entrada original como destino do
 redirecionamento de saída. Em erro de dados a CLI não imprime relatórios
 parciais; o shell pode truncar arquivos redirecionados antes da execução.
+
+## Exportar perguntas de uma ficha
+
+Use `python app.py exemplo.json --questoes-json` para obter apenas o campo `questoes`. Uma ficha sem perguntas retorna `{"questoes": []}`. A opção é exclusiva para uma ficha e não inclui o texto ou a avaliação.
